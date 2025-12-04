@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h1>SJF</h1>
+  <script>
+    // Take number of processes from user
+const n = parseInt(prompt("Enter number of processes:"));
+
+// Array to store processes
+const processes = [];
+
+// Take process details from user
+for (let i = 0; i < n; i++) {
+  const name = prompt(`Enter name of process ${i + 1}:`);
+  const arrival = parseInt(prompt(`Enter arrival time of ${name}:`));
+  const burst = parseInt(prompt(`Enter burst time of ${name}:`));
+
+  processes.push({ name, arrival, burst });
+}
+
+let currentTime = 0;
+let completed = 0;
+
+let totalTAT = 0;
+let totalWT = 0;
+
+while (completed < n) {
+  // All arrived processes that are not started yet
+  const available = processes.filter(p => p.arrival <= currentTime && !p.start);
+
+  let nextProcess;
+
+  if (available.length > 0) {
+    // Pick process with smallest burst time
+    nextProcess = available.reduce((prev, curr) =>
+      prev.burst < curr.burst ? prev : curr
+    );
+  } else {
+    // CPU idle → increase time
+    currentTime++;
+    continue;
+  }
+
+  // Start & Finish times
+  nextProcess.start = currentTime;
+  nextProcess.finish = currentTime + nextProcess.burst;
+
+  // Turnaround & Waiting Times
+  nextProcess.tat = nextProcess.finish - nextProcess.arrival;
+  nextProcess.wt = nextProcess.start - nextProcess.arrival;
+
+  // Add to total sums
+  totalTAT += nextProcess.tat;
+  totalWT += nextProcess.wt;
+
+  // Update CPU time
+  currentTime = nextProcess.finish;
+  completed++;
+}
+
+// Averages
+const avgTAT = totalTAT / n;
+const avgWT = totalWT / n;
+
+// Display results
+console.log("===== SJF Scheduling Result =====");
+console.table(processes);
+
+console.log("Average Turnaround Time:", avgTAT.toFixed(2));
+console.log("Average Waiting Time:", avgWT.toFixed(2));
+
+  </script>
+</body>
+</html>

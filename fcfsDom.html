@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCFS Scheduling Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <h1 class="text-3xl font-bold mb-6 text-center">FCFS CPU Scheduling Simulator</h1>
+
+  <div class="mb-4">
+    <label class="block mb-2 font-semibold">Number of Processes:</label>
+    <input type="number" id="numProcesses" class="border p-2 rounded w-full max-w-xs" min="1" />
+    <button id="createTable" class="mt-2 px-4 py-2 bg-blue-600 text-white rounded">Create Process Table</button>
+  </div>
+
+  <form id="processForm" class="mb-6 hidden">
+    <table class="border-collapse border border-gray-400 w-full max-w-xl">
+      <thead>
+        <tr class="bg-gray-200">
+          <th class="border p-2">Process</th>
+          <th class="border p-2">Arrival Time</th>
+          <th class="border p-2">Burst Time</th>
+        </tr>
+      </thead>
+      <tbody id="processTableBody"></tbody>
+    </table>
+    <button type="submit" class="mt-3 px-4 py-2 bg-green-600 text-white rounded">Calculate FCFS</button>
+  </form>
+
+  <div id="results" class="mt-6 hidden">
+    <h2 class="text-2xl font-semibold mb-3">Results</h2>
+    <table class="border-collapse border border-gray-400 w-full max-w-xl mb-4">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="border p-2">Process</th>
+          <th class="border p-2">Arrival Time</th>
+          <th class="border p-2">Burst Time</th>
+          <th class="border p-2">Completion Time</th>
+          <th class="border p-2">Turnaround Time</th>
+          <th class="border p-2">Waiting Time</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+
+    <div>
+      <h3 class="font-semibold mb-2">Gantt Chart:</h3>
+      <div id="ganttChart" class="flex gap-1"></div>
+    </div>
+
+    <p class="mt-3 font-semibold" id="avgTimes"></p>
+  </div>
+
+  <script>
+    const createTableBtn = document.getElementById("createTable");
+    const numProcessesInput = document.getElementById("numProcesses");
+    const processForm = document.getElementById("processForm");
+    const processTableBody = document.getElementById("processTableBody");
+    const resultsDiv = document.getElementById("results");
+    const resultsBody = document.getElementById("resultsBody");
+    const ganttChart = document.getElementById("ganttChart");
+    const avgTimes = document.getElementById("avgTimes");
+
+    createTableBtn.addEventListener("click", () => {
+      const n = parseInt(numProcessesInput.value);
+      if (isNaN(n) || n <= 0) return alert("Enter a valid number of processes");
+      
+      processTableBody.innerHTML = "";
+      for (let i = 0; i < n; i++) {
+        processTableBody.innerHTML += `
+          <tr>
+            <td class="border p-2">P${i+1}</td>
+            <td class="border p-2"><input type="number" class="arrival border p-1 rounded w-full" min="0" required /></td>
+            <td class="border p-2"><input type="number" class="burst border p-1 rounded w-full" min="1" required /></td>
+          </tr>
+        `;
+      }
+      processForm.classList.remove("hidden");
+      resultsDiv.classList.add("hidden");
+    });
+
+    processForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const arrivals = Array.from(document.querySelectorAll(".arrival")).map(i => parseInt(i.value));
+      const bursts = Array.from(document.querySelectorAll(".burst")).map(i => parseInt(i.value));
+      const n = arrivals.length;
+
+      // Prepare process array
+      let processes = [];
+      for (let i = 0; i < n; i++) {
+        processes.push({pid: `P${i+1}`, arrival: arrivals[i], burst: bursts[i]});
+      }
+
+      // Sort by arrival time
+      processes.sort((a, b) => a.arrival - b.arrival);
+
+      let currentTime = 0;
+      let totalWT = 0, totalTAT = 0;
+      resultsBody.innerHTML = "";
+      ganttChart.innerHTML = "";
+
+      processes.forEach(proc => {
+        if (currentTime < proc.arrival) currentTime = proc.arrival;
+        proc.completion = currentTime + proc.burst;
+        proc.turnaround = proc.completion - proc.arrival;
+        proc.waiting = proc.turnaround - proc.burst;
+        currentTime += proc.burst;
+
+        totalWT += proc.waiting;
+        totalTAT += proc.turnaround;
+
+        resultsBody.innerHTML += `
+          <tr>
+            <td class="border p-2">${proc.pid}</td>
+            <td class="border p-2">${proc.arrival}</td>
+            <td class="border p-2">${proc.burst}</td>
+            <td class="border p-2">${proc.completion}</td>
+            <td class="border p-2">${proc.turnaround}</td>
+            <td class="border p-2">${proc.waiting}</td>
+          </tr>
+        `;
+
+        // Gantt chart
+        const block = document.createElement("div");
+        block.style.width = `${proc.burst*40}px`;
+        block.className = "bg-blue-400 text-white text-center p-1 rounded";
+        block.textContent = proc.pid;
+        ganttChart.appendChild(block);
+      });
+
+      avgTimes.textContent = `Average Turnaround Time: ${(totalTAT/n).toFixed(2)}, Average Waiting Time: ${(totalWT/n).toFixed(2)}`;
+      resultsDiv.classList.remove("hidden");
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h1>FCFS</h1>
+  <script>
+    // User input for number of processes
+let n = parseInt(prompt("Enter number of processes:"));
+
+// Initialize processes array
+const processes = [];
+
+// Take input for each process
+for (let i = 0; i < n; i++) {
+  const name = prompt(`Enter name of process ${i+1}:`);
+  const arrival = parseInt(prompt(`Enter arrival time of ${name}:`));
+  const burst = parseInt(prompt(`Enter burst time of ${name}:`));
+  
+  processes.push({ name, arrival, burst });
+}
+
+let currentTime = 0;
+
+// FCFS calculation
+processes.forEach(process => {
+  // CPU idle check
+  if (currentTime < process.arrival) {
+    currentTime = process.arrival;
+  }
+  
+  // Start, finish, TAT, WT calculation
+  process.start = currentTime;
+  process.finish = currentTime + process.burst;
+  process.tat = process.finish - process.arrival;
+  process.wt = process.start - process.arrival;
+
+  // Update current time
+  currentTime = process.finish;
+});
+
+// Show result
+console.log("Processes after FCFS calculation:");
+console.log(processes);
+
+// Optional: show averages
+const totalTAT = processes.reduce((sum, p) => sum + p.tat, 0);
+const totalWT = processes.reduce((sum, p) => sum + p.wt, 0);
+
+console.log(`Average Turnaround Time: ${(totalTAT / n).toFixed(2)}`);
+console.log(`Average Waiting Time: ${(totalWT / n).toFixed(2)}`);
+
+  </script>
+</body>
+</html>
